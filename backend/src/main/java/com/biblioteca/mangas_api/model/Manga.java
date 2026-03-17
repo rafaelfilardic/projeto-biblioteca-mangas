@@ -19,4 +19,9 @@ public class Manga {
     private Integer nota;
 
     private String status;
+
+    private String imageUrl;
+
+    @Column(columnDefinition = "TEXT")
+    private String sinopse;
 }

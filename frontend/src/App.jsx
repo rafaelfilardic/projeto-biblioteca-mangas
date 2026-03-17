@@ -4,22 +4,44 @@ import axios from 'axios'
 function App() {
   // Estado para guardar a lista de mangás que virá do banco
   const [mangas, setMangas] = useState([])
+  const [busca, setBusca] = useState('') // O texto que é escrito
+  const [resultadosExternos, setResultadosExternos] = useState([]) // Resultados da API
 
-  // Busca os dados no Backend
-  const buscarMangas = async () => {
-    try {
-      const resposta = await axios.get('http://localhost:8080/mangas')
-      setMangas(resposta.data)
-    } catch (error) {
-      console.error("Erro ao buscar os mangás:", error)
-      alert("Erro ao conectar com o Backend! Verifique se o Spring Boot está rodando.")
+  // Busca os dados no banco de dados
+  const carregarMinhaLista = async () => {
+      const res = await axios.get('http://localhost:8080/mangas')
+      setMeusMangas(res.data)
     }
-  }
 
-  // Faz a função rodar assim que a tela abre
-  useEffect(() => {
-    buscarMangas()
-  }, [])
+  // Busca dados na API externa (Jikan)
+  const pesquisarNaJikan = async (e) => {
+      e.preventDefault()
+      if (!busca) return
+      const res = await axios.get(`https://api.jikan.moe/v4/manga?q=${busca}&limit=5`)
+      setResultadosExternos(res.data.data)
+    }
+
+  // Salva um mangá no banco de dados
+  const salvarManga = async (mangaExterno) => {
+      const novoManga = {
+        titulo: mangaExterno.title,
+        autor: mangaExterno.authors[0]?.name || 'Autor desconhecido',
+        imageUrl: mangaExterno.images.jpg.image_url,
+        sinopse: mangaExterno.synopsis,
+        status: 'Quero Ler',
+        nota: 0
+      }
+
+      try {
+        await axios.post('http://localhost:8080/mangas', novoManga)
+        alert("Adicionado à sua biblioteca.")
+        carregarMinhaLista()
+      } catch (error) {
+        console.error("Erro ao salvar", error)
+      }
+    }
+
+  useEffect(() => {carregarMinhaLista()}, [])
 
   return (
     <div style={{ padding: '20px', fontFamily: 'sans-serif' }}>
