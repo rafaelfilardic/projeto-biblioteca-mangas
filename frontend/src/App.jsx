@@ -3,7 +3,7 @@ import axios from 'axios'
 
 function App() {
   // Estado para guardar a lista de mangás que virá do banco
-  const [mangas, setMangas] = useState([])
+  const [meusMangas, setMeusMangas] = useState([])
   const [busca, setBusca] = useState('') // O texto que é escrito
   const [resultadosExternos, setResultadosExternos] = useState([]) // Resultados da API
 
@@ -44,34 +44,46 @@ function App() {
   useEffect(() => {carregarMinhaLista()}, [])
 
   return (
-    <div style={{ padding: '20px', fontFamily: 'sans-serif' }}>
-      <h1>Minha Biblioteca de Mangás</h1>
+    <div style={{ padding: '20px', fontFamily: 'Arial' }}>
+      <h1>📚 Minha Biblioteca de Mangás</h1>
+
+      {/* SEÇÃO DE BUSCA */}
+      <section style={{ background: '#f4f4f4', padding: '20px', borderRadius: '8px' }}>
+        <h3>Pesquisar Novos Mangás (Jikan API)</h3>
+        <form onSubmit={pesquisarNaJikan}>
+          <input
+            type="text"
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+            placeholder="Ex: One Piece, Berserk..."
+          />
+          <button type="submit">Buscar</button>
+        </form>
+
+        <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
+          {resultadosExternos.map(m => (
+            <div key={m.mal_id} style={{ width: '150px', fontSize: '12px' }}>
+              <img src={m.images.jpg.image_url} width="100%" alt={m.title} />
+              <p><strong>{m.title}</strong></p>
+              <button onClick={() => salvarManga(m)}>+ Adicionar</button>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <hr />
 
-      {mangas.length === 0 ? (
-        <p>Nenhum mangá encontrado ou carregando...</p>
-      ) : (
-        <table border="1" style={{ width: '100%', textAlign: 'left', borderCollapse: 'collapse' }}>
-          <thead>
-            <tr style={{ backgroundColor: '#f2f2f2' }}>
-              <th>Título</th>
-              <th>Autor</th>
-              <th>Nota</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {mangas.map((manga) => (
-              <tr key={manga.id}>
-                <td>{manga.titulo}</td>
-                <td>{manga.autor}</td>
-                <td>{manga.nota}/10</td>
-                <td>{manga.status}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+      {/* SUA LISTA SALVA */}
+      <h2>Minha Coleção</h2>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '20px' }}>
+        {meusMangas.map(m => (
+          <div key={m.id} style={{ border: '1px solid #ddd', padding: '10px' }}>
+            <img src={m.imageUrl} width="100%" alt={m.titulo} />
+            <h4>{m.titulo}</h4>
+            <p>Status: {m.status}</p>
+          </div>
+        ))}
+      </div>
     </div>
   )
 }
