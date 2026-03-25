@@ -18,7 +18,7 @@ public class MangaService {
 
     public Manga salvar(Manga manga) {
         if(manga.getNota() != null && manga.getNota() > 10) {
-            manga.setNota(10);
+            manga.setNota(10.0);
         }
         return repository.save(manga);
     }
@@ -31,7 +31,12 @@ public class MangaService {
         return repository.findById(id).map(manga -> {
             manga.setTitulo(mangaAtualizado.getTitulo());
             manga.setAutor(mangaAtualizado.getAutor());
-            manga.setNota(mangaAtualizado.getNota());
+            Double notaFinal = mangaAtualizado.getNota();
+            if (notaFinal != null) {
+                if (notaFinal > 10) notaFinal = 10.0;
+                if (notaFinal < 0) notaFinal = 0.0;
+                manga.setNota(notaFinal);
+            }
             manga.setStatus(mangaAtualizado.getStatus());
             return repository.save(manga);
         }).orElseThrow(() -> new RuntimeException("Mangá não encontrado."));

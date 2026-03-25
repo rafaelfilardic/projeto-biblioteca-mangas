@@ -16,7 +16,7 @@ public class Manga {
 
     private String autor;
 
-    private Integer nota;
+    private Double nota;
 
     private String status;
 
